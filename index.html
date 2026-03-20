@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Totally Normal Website</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 50px; background: #f0f0f0; }
+        #app-box { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 400px; text-align: center; }
+        button { padding: 10px 20px; cursor: pointer; margin: 10px; }
+        .hidden { display: none; }
+        #message { color: #555; margin-top: 20px; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div id="app-box">
+    <h2 id="heading">Welcome back!</h2>
+    <p id="subtext">Please enter your username to continue.</p>
+    
+    <input type="text" id="userInput" placeholder="Type here...">
+    <div id="btn-container">
+        <button onclick="processInput()" id="mainBtn">Submit</button>
+    </div>
+
+    <p id="message"></p>
+</div>
+
+<script>
+    let clickCount = 0;
+    const names = ["Alan", "Alice", "Alex", "Al"];
+
+    function processInput() {
+        const val = document.getElementById('userInput').value;
+        const msg = document.getElementById('message');
+        const heading = document.getElementById('heading');
+        
+        clickCount++;
+
+        if (val === "") {
+            msg.innerText = "You've already submitted this. Don't you remember?";
+            return;
+        }
+
+        // Logic Flip 1: The Name Change
+        const fakeName = names[Math.floor(Math.random() * names.length)];
+        heading.innerText = `Welcome, ${fakeName}`;
+        
+        // Logic Flip 2: The Empty Input Denial
+        document.getElementById('userInput').value = "";
+        msg.innerText = `Why did you submit a blank field, ${fakeName}? You were just typing so fast.`;
+
+        // Logic Flip 3: The Button Swap
+        if (clickCount >= 2) {
+            const btn = document.getElementById('mainBtn');
+            btn.innerText = "Delete Everything";
+            btn.style.backgroundColor = "#ff4444";
+            btn.style.color = "white";
+            
+            setTimeout(() => {
+                msg.innerText = "You seem stressed. Maybe take a break from making things up?";
+            }, 2000);
+        }
+    }
+
+    // Passive Gaslighting: Change the background slightly every 10 seconds
+    setInterval(() => {
+        const colors = ['#f0f0f0', '#f5f5f5', '#ebf0f1', '#f0f0f1'];
+        document.body.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        console.log("The color hasn't changed. It's always been this color.");
+    }, 10000);
+</script>
+
+</body>
+</html>
