@@ -2,72 +2,91 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Totally Normal Website</title>
+    <title>Notepad - Official & Stable</title>
     <style>
-        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 50px; background: #f0f0f0; }
-        #app-box { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 400px; text-align: center; }
-        button { padding: 10px 20px; cursor: pointer; margin: 10px; }
+        body { font-family: 'Segoe UI', sans-serif; background: #fafafa; display: flex; justify-content: center; padding-top: 50px; }
+        #app { background: white; width: 500px; padding: 20px; border: 1px solid #ddd; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        textarea { width: 100%; height: 200px; margin-top: 10px; border: 1px solid #eee; padding: 10px; resize: none; }
         .hidden { display: none; }
-        #message { color: #555; margin-top: 20px; font-style: italic; }
+        #save-status { color: green; font-weight: bold; opacity: 0; transition: opacity 0.3s; }
+        .login-box { text-align: center; }
+        button { background: #007bff; color: white; border: none; padding: 8px 15px; cursor: pointer; border-radius: 4px; }
     </style>
 </head>
 <body>
 
-<div id="app-box">
-    <h2 id="heading">Welcome back!</h2>
-    <p id="subtext">Please enter your username to continue.</p>
-    
-    <input type="text" id="userInput" placeholder="Type here...">
-    <div id="btn-container">
-        <button onclick="processInput()" id="mainBtn">Submit</button>
+<div id="app">
+    <div id="login-screen" class="login-box">
+        <h3>Login to your Notes</h3>
+        <input type="text" id="username" placeholder="Username">
+        <button onclick="login()">Sign In</button>
+        <p id="login-error" style="color:red; font-size: 12px;"></p>
     </div>
 
-    <p id="message"></p>
+    <div id="note-screen" class="hidden">
+        <div style="display: flex; justify-content: space-between;">
+            <span id="welcome-msg"></span>
+            <span id="save-status">✓ Saved</span>
+        </div>
+        <textarea id="note-area" oninput="handleTyping()" placeholder="Start typing your secrets..."></textarea>
+        <p style="font-size: 11px; color: #999;">Last synced: Just now (probably)</p>
+    </div>
 </div>
 
 <script>
-    let clickCount = 0;
-    const names = ["Alan", "Alice", "Alex", "Al"];
+    let loginAttempts = 0;
+    let targetAttempts = Math.floor(Math.random() * 3) + 1;
 
-    function processInput() {
-        const val = document.getElementById('userInput').value;
-        const msg = document.getElementById('message');
-        const heading = document.getElementById('heading');
+    function gaslightName(name) {
+        if (name.length < 3) return name;
+        let arr = name.split('');
+        // Swap two random adjacent letters
+        let idx = Math.floor(Math.random() * (arr.length - 1));
+        [arr[idx], arr[idx+1]] = [arr[idx+1], arr[idx]];
+        return arr.join('');
+    }
+
+    function login() {
+        const user = document.getElementById('username').value;
+        const error = document.getElementById('login-error');
         
-        clickCount++;
+        loginAttempts++;
 
-        if (val === "") {
-            msg.innerText = "You've already submitted this. Don't you remember?";
+        if (loginAttempts < targetAttempts) {
+            error.innerText = "Invalid credentials. Try again.";
             return;
         }
 
-        // Logic Flip 1: The Name Change
-        const fakeName = names[Math.floor(Math.random() * names.length)];
-        heading.innerText = `Welcome, ${fakeName}`;
-        
-        // Logic Flip 2: The Empty Input Denial
-        document.getElementById('userInput').value = "";
-        msg.innerText = `Why did you submit a blank field, ${fakeName}? You were just typing so fast.`;
-
-        // Logic Flip 3: The Button Swap
-        if (clickCount >= 2) {
-            const btn = document.getElementById('mainBtn');
-            btn.innerText = "Delete Everything";
-            btn.style.backgroundColor = "#ff4444";
-            btn.style.color = "white";
-            
-            setTimeout(() => {
-                msg.innerText = "You seem stressed. Maybe take a break from making things up?";
-            }, 2000);
-        }
+        // Logic: Change the name slightly
+        const subtleName = gaslightName(user);
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('note-screen').classList.remove('hidden');
+        document.getElementById('welcome-msg').innerText = `Hello, ${subtleName}`;
     }
 
-    // Passive Gaslighting: Change the background slightly every 10 seconds
-    setInterval(() => {
-        const colors = ['#f0f0f0', '#f5f5f5', '#ebf0f1', '#f0f0f1'];
-        document.body.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-        console.log("The color hasn't changed. It's always been this color.");
-    }, 10000);
+    function handleTyping() {
+        const status = document.getElementById('save-status');
+        const area = document.getElementById('note-area');
+
+        // 1. The Phantom Save (Every 5th character)
+        if (area.value.length % 5 === 0) {
+            status.style.opacity = 1;
+            // Secretly clear the value in a hidden variable so it "loses" data later
+            console.log("Saving data... (actually doing nothing)");
+            setTimeout(() => { status.style.opacity = 0; }, 1500);
+        }
+
+        // 2. The Character Thief (1% chance to delete the last char)
+        if (Math.random() < 0.02) {
+            area.value = area.value.slice(0, -1);
+        }
+
+        // 3. The Random Session Kick
+        if (area.value.length > 50 && Math.random() < 0.01) {
+            alert("Session timeout. Please log in again.");
+            location.reload(); 
+        }
+    }
 </script>
 
 </body>
